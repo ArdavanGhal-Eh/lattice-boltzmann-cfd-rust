@@ -74,9 +74,8 @@ impl ThermalLbmSolver {
 
                 for i in 0..NUM_DIRECTIONS {
                     let geq = Self::thermal_equilibrium(t_val, ux, uy, i);
-                    let idx_val = self.idx(x, y, i);
-                    let gi = self.g[idx_val];
-                    self.g_post[idx_val] = gi - omega_t * (gi - geq);
+                    let gi = self.g[self.idx(x, y, i)];
+                    self.g_post[self.idx(x, y, i)] = gi - omega_t * (gi - geq);
                 }
             }
         }
@@ -90,17 +89,14 @@ impl ThermalLbmSolver {
                     let src_y = (y as i32 - CY[i] + ny as i32) as usize % ny;
                     let src_cell = src_y * nx + src_x;
 
-                    let dest_idx = self.idx(x, y, i);
                     if obstacles[cell] {
                         // Heated obstacle surface (Dirichlet condition)
-                        self.g[dest_idx] = Self::thermal_equilibrium(t_hot_cylinder, 0.0, 0.0, i);
+                        self.g[self.idx(x, y, i)] = Self::thermal_equilibrium(t_hot_cylinder, 0.0, 0.0, i);
                     } else if obstacles[src_cell] {
                         let opp = OPPOSITE[i];
-                        let src_idx = self.idx(x, y, opp);
-                        self.g[dest_idx] = self.g_post[src_idx];
+                        self.g[self.idx(x, y, i)] = self.g_post[self.idx(x, y, opp)];
                     } else {
-                        let src_idx = self.idx(src_x, src_y, i);
-                        self.g[dest_idx] = self.g_post[src_idx];
+                        self.g[self.idx(x, y, i)] = self.g_post[self.idx(src_x, src_y, i)];
                     }
                 }
             }
